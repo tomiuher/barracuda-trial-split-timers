@@ -4,16 +4,16 @@ import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 
-@ConfigGroup("example")
+@ConfigGroup("barracudatrial")
 public interface BarracudaTimerConfig extends Config
 {
 	@ConfigItem(
-		keyName = "greeting",
-		name = "Welcome Greeting",
-		description = "The message to show to the user when they login"
+			keyName = "pbSplits",
+			name = "Personal Best Splits",
+			description = "Comma-separated list of PB split ticks"
+//			hidden = true
 	)
-	default String greeting()
-	{
-		return "test";
+	default String pbSplits() {
+		return "65,129,210,269,372,478,572,800";
 	}
 }

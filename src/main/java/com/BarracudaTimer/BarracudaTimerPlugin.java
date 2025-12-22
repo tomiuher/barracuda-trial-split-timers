@@ -76,11 +76,15 @@ public class BarracudaTimerPlugin extends Plugin
 				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", message, null);
 			}
 		}
+		else if(trigger.contains("You reset your progress in the Gwenith Glide")){
+			reset();
+			startLocation = client.getLocalPlayer().getWorldLocation();
+		}
 		else if(trigger.contains("Your Gwenith Glide completion count is")){
-			long ticksSinceStart = client.getTickCount() - startTick;
+			long currentTime = splitTicks.get(7);
 			long pbTime = pbSplitTicks.get(7);
 
-			long diff = compareTimerToPb(ticksSinceStart, pbTime);
+			long diff = compareTimerToPb(currentTime, pbTime);
 
 			if(diff < 0){
 				storeNewPb();

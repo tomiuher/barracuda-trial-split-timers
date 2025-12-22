@@ -107,12 +107,11 @@ public class BarracudaTimerPlugin extends Plugin
 
 	@Subscribe
 	public void onGameTick(GameTick tick) {
-		Player player = client.getLocalPlayer();
-		if (player == null || startLocation == null) {
+		if(startLocation == null){
 			return;
 		}
 
-		WorldPoint currentLocation = player.getWorldLocation();
+		WorldPoint currentLocation = client.getLocalPlayer().getWorldLocation();
 
 		if (!currentLocation.equals(startLocation)) {
 			startTick = client.getTickCount();
@@ -178,7 +177,8 @@ public class BarracudaTimerPlugin extends Plugin
 
 	private void storeNewPb() {
 		log.debug("Storing new pb");
-		pbSplitTicks = splitTicks;
+		pbSplitTicks.clear();
+		pbSplitTicks.addAll(splitTicks);
 		StringBuilder stringSplits = new StringBuilder();
 
 		for(int i = 0; i < pbSplitTicks.size(); i++){
@@ -197,8 +197,7 @@ public class BarracudaTimerPlugin extends Plugin
 		);
 	}
 
-	private void loadPbSplits()
-	{
+	private void loadPbSplits()	{
 		log.debug("loadPbSplits called");
 		pbSplitTicks.clear();
 

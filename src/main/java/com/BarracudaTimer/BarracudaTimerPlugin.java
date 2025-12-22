@@ -45,53 +45,38 @@ public class BarracudaTimerPlugin extends Plugin
 
 	@Subscribe
 	public void onChatMessage(ChatMessage event) {
-		//log.debug("onChatMessage called");
-
-		// Early returns
 		if (event.getType() != ChatMessageType.GAMEMESSAGE || !isInGwenithGlide()) {
-			//log.debug("event type not game message");
 			return;
 		}
 
 		String trigger = Text.removeTags(event.getMessage());
 		if (trigger.startsWith("Crystal")){
-			log.debug("Message starts with crystal");
 			return;
 		}
 
 		if(trigger.contains("You prepare to begin the Gwenith Glide...")){
-//		if(trigger.contains("should hold")){
-			// OR reset??
-			log.debug("pbSplitTicks: {}", pbSplitTicks);
 			Player player = client.getLocalPlayer();
 			if (player != null)
 			{
 				startLocation = player.getWorldLocation();
-				log.debug("Start location set!");
 				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "Crystal start location", null);
 			}
 		}
-//		else if(trigger.contains("A flag given")){
 		else if(trigger.contains("You imbue the Crystal")){
-
 			long ticksSinceStart = client.getTickCount() - startTick;
-			log.debug("ticksSinceStart: {}", ticksSinceStart);
 			splitTicks.add(ticksSinceStart);
 			int index = splitTicks.size() - 1;
-			Long pbTime = null;
-			String readableDiff = "";
 
 			if (pbSplitTicks.size() > index) {
-				pbTime = pbSplitTicks.get(index);
+				Long pbTime = pbSplitTicks.get(index);
 				long diff = compareTimerToPb(ticksSinceStart, pbTime);
-				readableDiff = humanReadableTimeDifference(diff);
+				String readableDiff = humanReadableTimeDifference(diff);
 
 				String message = "Crystal " + splitTicks.size() + ": " + readableDiff;
 				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", message, null);
 			}
 		}
 		else if(trigger.contains("Your Gwenith Glide completion count is")){
-//		else if(trigger.contains("sail")){
 			long ticksSinceStart = client.getTickCount() - startTick;
 			long pbTime = pbSplitTicks.get(7);
 
@@ -117,7 +102,6 @@ public class BarracudaTimerPlugin extends Plugin
 			startTick = client.getTickCount();
 			startLocation = null;
 			splitTicks.clear();
-			log.debug("startTick set: {}", startTick);
 		}
 	}
 
@@ -176,7 +160,6 @@ public class BarracudaTimerPlugin extends Plugin
 	}
 
 	private void storeNewPb() {
-		log.debug("Storing new pb");
 		pbSplitTicks.clear();
 		pbSplitTicks.addAll(splitTicks);
 		StringBuilder stringSplits = new StringBuilder();
@@ -188,8 +171,6 @@ public class BarracudaTimerPlugin extends Plugin
 			}
 		}
 
-		log.debug("{}", stringSplits);
-
 		configManager.setConfiguration(
 				"barracudatrial",
 				"pbSplits",
@@ -198,7 +179,6 @@ public class BarracudaTimerPlugin extends Plugin
 	}
 
 	private void loadPbSplits()	{
-		log.debug("loadPbSplits called");
 		pbSplitTicks.clear();
 
 		String rawSplits = config.pbSplits();
@@ -212,7 +192,6 @@ public class BarracudaTimerPlugin extends Plugin
 			try
 			{
 				pbSplitTicks.add(Long.parseLong(part));
-				log.debug("pbSplitTicks: {}", pbSplitTicks);
 			}
 			catch (NumberFormatException ignored) {}
 		}

@@ -5,7 +5,6 @@ import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
-import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
@@ -35,8 +34,8 @@ public class BarracudaTimerPlugin extends Plugin
 
 	private WorldPoint startLocation = null;
 	private long startTick;
-	private final List<Long> splitTicks = new ArrayList<>();
-	private List<Long> pbSplitTicks = new ArrayList<>();
+	private final List<Long> currentSplits = new ArrayList<>();
+	private final List<Long> pbSplits = new ArrayList<>();
 
 	@Override
 	protected void startUp(){
@@ -55,24 +54,20 @@ public class BarracudaTimerPlugin extends Plugin
 		}
 
 		if(trigger.contains("You prepare to begin the Gwenith Glide...")){
-			Player player = client.getLocalPlayer();
-			if (player != null)
-			{
-				startLocation = player.getWorldLocation();
-				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", "Crystal start location", null);
-			}
+			startLocation = client.getLocalPlayer().getWorldLocation();
 		}
 		else if(trigger.contains("You imbue the Crystal")){
 			long ticksSinceStart = client.getTickCount() - startTick;
-			splitTicks.add(ticksSinceStart);
-			int index = splitTicks.size() - 1;
+			currentSplits.add(ticksSinceStart);
+			int index = currentSplits.size() - 1;
 
-			if (pbSplitTicks.size() > index) {
-				Long pbTime = pbSplitTicks.get(index);
+			if (pbSplits.size() > index) {
+				Long pbTime = pbSplits.get(index);
 				long diff = compareTimerToPb(ticksSinceStart, pbTime);
-				String readableDiff = humanReadableTimeDifference(diff);
 
-				String message = "Crystal " + splitTicks.size() + ": " + readableDiff;
+				String humanReadableDiff = getHumanReadableDiff(diff);
+
+				String message = "Crystal " + currentSplits.size() + ": " + humanReadableDiff;
 				client.addChatMessage(ChatMessageType.GAMEMESSAGE, "", message, null);
 			}
 		}
@@ -81,8 +76,8 @@ public class BarracudaTimerPlugin extends Plugin
 			startLocation = client.getLocalPlayer().getWorldLocation();
 		}
 		else if(trigger.contains("Your Gwenith Glide completion count is")){
-			long currentTime = splitTicks.get(7);
-			long pbTime = pbSplitTicks.get(7);
+			long currentTime = currentSplits.get(7);
+			long pbTime = pbSplits.get(7);
 
 			long diff = compareTimerToPb(currentTime, pbTime);
 
@@ -105,7 +100,7 @@ public class BarracudaTimerPlugin extends Plugin
 		if (!currentLocation.equals(startLocation)) {
 			startTick = client.getTickCount();
 			startLocation = null;
-			splitTicks.clear();
+			currentSplits.clear();
 		}
 	}
 
@@ -121,14 +116,14 @@ public class BarracudaTimerPlugin extends Plugin
 	private void reset() {
 		startLocation = null;
 		startTick = 0;
-		splitTicks.clear();
+		currentSplits.clear();
 	}
 
 	private long compareTimerToPb(long currentTime, long pbTime) {
 		return currentTime - pbTime;
 	}
 
-	private String humanReadableTimeDifference(long diff) {
+	private String getHumanReadableDiff(long diff) {
 		String humanReadableDiff = "";
 
 		if(diff < 0){
@@ -164,13 +159,13 @@ public class BarracudaTimerPlugin extends Plugin
 	}
 
 	private void storeNewPb() {
-		pbSplitTicks.clear();
-		pbSplitTicks.addAll(splitTicks);
+		pbSplits.clear();
+		pbSplits.addAll(currentSplits);
 		StringBuilder stringSplits = new StringBuilder();
 
-		for(int i = 0; i < pbSplitTicks.size(); i++){
-			stringSplits.append(pbSplitTicks.get(i));
-			if(i != pbSplitTicks.size() - 1){
+		for(int i = 0; i < pbSplits.size(); i++){
+			stringSplits.append(pbSplits.get(i));
+			if(i != pbSplits.size() - 1){
 				stringSplits.append(",");
 			}
 		}
@@ -183,7 +178,7 @@ public class BarracudaTimerPlugin extends Plugin
 	}
 
 	private void loadPbSplits()	{
-		pbSplitTicks.clear();
+		pbSplits.clear();
 
 		String rawSplits = config.pbSplits();
 		if (rawSplits == null || rawSplits.isEmpty())
@@ -195,7 +190,7 @@ public class BarracudaTimerPlugin extends Plugin
 		{
 			try
 			{
-				pbSplitTicks.add(Long.parseLong(part));
+				pbSplits.add(Long.parseLong(part));
 			}
 			catch (NumberFormatException ignored) {}
 		}
